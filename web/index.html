@@ -131,8 +131,12 @@
 const SOURCES = ["groundcheck/__init__.py", "groundcheck/checker.py", "groundcheck/evaluate.py"];
 const CASE_FILES = ["cases/cases.json", "cases/second_set.json"];
 const ROOT = "/home/pyodide/";
+// Where to get the code when it isn't next to this page: opened as a local
+// file, or from the repo's web/ folder (the files are copied beside the page
+// only when it is published).
+const FALLBACK = "https://raw.githubusercontent.com/Madhur2002/grounded-or-not/main/";
 const $ = (id) => document.getElementById(id);
-let py, examples = [];
+let py, examples = [], usedFallback = false;
 
 function el(tag, attrs = {}, ...children) {
   const node = document.createElement(tag);
@@ -142,8 +146,15 @@ function el(tag, attrs = {}, ...children) {
 }
 
 async function fetchText(path) {
-  const res = await fetch(path);
-  if (!res.ok) throw new Error(`could not load ${path} (${res.status})`);
+  if (location.protocol === "http:" || location.protocol === "https:") {
+    try {
+      const res = await fetch(path);
+      if (res.ok) return res.text();
+    } catch (err) { /* fall through to GitHub */ }
+  }
+  usedFallback = true;
+  const res = await fetch(FALLBACK + path);
+  if (!res.ok) throw new Error(`could not load ${path} from GitHub (${res.status})`);
   return res.text();
 }
 
@@ -182,7 +193,8 @@ from groundcheck.evaluate import load_cases, confusion, metrics, mismatches, run
   select.value = String(examples.findIndex((e) => e.name === "in-between"));
   loadExample();
   for (const id of ["example", "run", "runEval"]) $(id).disabled = false;
-  $("status").textContent = `Ready. Python ${py.runPython("import sys; sys.version.split()[0]")} is running in this page.`;
+  $("status").textContent = `Ready. Python ${py.runPython("import sys; sys.version.split()[0]")} is running in this page`
+    + (usedFallback ? ", with the checker loaded from the repository's main branch on GitHub." : ".");
   runCheck();
 }
 
@@ -271,7 +283,8 @@ $("example").addEventListener("change", guarded(() => { loadExample(); runCheck(
 $("run").addEventListener("click", guarded(runCheck));
 $("runEval").addEventListener("click", guarded(runEval));
 boot().catch((err) => {
-  $("status").textContent = `Could not start: ${err.message}`;
+  const offline = typeof loadPyodide === "undefined" ? " (Python could not be downloaded; check the internet connection)" : "";
+  $("status").textContent = `Could not start: ${err.message}${offline}`;
   $("status").classList.add("error");
 });
 </script>

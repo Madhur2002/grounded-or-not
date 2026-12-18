@@ -228,4 +228,5 @@ cases/policy.txt          the reference document (a made-up returns policy)
 cases/cases.json          whole-answer cases against policy.txt
 cases/second_set.json     short single-claim cases, each with its own policy
 tests/                    unit tests and the case runner
+web/index.html            browser demo: runs this checker in the page (Pyodide)
 ```
