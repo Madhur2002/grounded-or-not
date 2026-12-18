@@ -6,7 +6,7 @@ answer, whether the document **supports**, **partly supports**, **does not
 support**, or **contradicts** it. It can also flag required facts the answer
 left out.
 
-Python 3.9+, standard library only. No API keys, no installs.
+Python 3.9+, standard library only. No API keys, no installs. (Tested locally on 3.9; CI runs 3.10 and the latest 3.x.)
 
 ## Run it
 
