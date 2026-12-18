@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grounded or not: claim checker demo</title>
+<meta name="description" content="Paste a policy and an AI answer; see which claims the policy supports.">
+<style>
+  :root {
+    --bg: #fafaf9; --card: #ffffff; --ink: #1c1917; --muted: #57534e; --line: #e7e5e4;
+    --accent: #1d4ed8;
+    --sup: #15803d; --sup-bg: #dcfce7;
+    --par: #a16207; --par-bg: #fef3c7;
+    --uns: #44403c; --uns-bg: #e7e5e4;
+    --con: #b91c1c; --con-bg: #fee2e2;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0c0a09; --card: #1c1917; --ink: #f5f5f4; --muted: #a8a29e; --line: #292524;
+      --accent: #60a5fa;
+      --sup: #4ade80; --sup-bg: #14532d55;
+      --par: #fbbf24; --par-bg: #78350f55;
+      --uns: #d6d3d1; --uns-bg: #44403c88;
+      --con: #f87171; --con-bg: #7f1d1d55;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 28px; margin: 0 0 6px; letter-spacing: -0.01em; }
+  h2 { font-size: 18px; margin: 0 0 12px; }
+  p.lede { margin: 0 0 4px; color: var(--muted); max-width: 70ch; }
+  a { color: var(--accent); }
+  .status { font-size: 14px; color: var(--muted); margin: 12px 0 24px; }
+  .status.error { color: var(--con); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+  label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 6px; }
+  .hint { font-weight: 400; color: var(--muted); }
+  textarea, input[type=text], select {
+    width: 100%; font: 14px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ink);
+    background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px; }
+  textarea { resize: vertical; }
+  select { font-family: inherit; }
+  #policy { min-height: 260px; }
+  #answer { min-height: 120px; }
+  .field { margin-bottom: 14px; }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 4px; }
+  button { font: 600 15px system-ui, sans-serif; border-radius: 8px; padding: 10px 18px; cursor: pointer;
+           border: 1px solid var(--accent); background: var(--accent); color: #fff; }
+  button.secondary { background: transparent; color: var(--accent); }
+  button:disabled { opacity: .5; cursor: wait; }
+  #result { margin-top: 20px; }
+  .overall { font-size: 18px; font-weight: 700; margin-bottom: 12px; }
+  .claim { border-top: 1px solid var(--line); padding: 12px 0; }
+  .claim:first-of-type { border-top: 0; }
+  .badge { display: inline-block; font: 700 12px system-ui, sans-serif; letter-spacing: .04em;
+           text-transform: uppercase; padding: 3px 8px; border-radius: 999px; margin-right: 8px; vertical-align: 1px; }
+  .supported { color: var(--sup); background: var(--sup-bg); }
+  .partial { color: var(--par); background: var(--par-bg); }
+  .unsupported, .missing { color: var(--uns); background: var(--uns-bg); }
+  .contradicted { color: var(--con); background: var(--con-bg); }
+  .claim-text { font-weight: 600; }
+  .why { color: var(--muted); font-size: 14px; margin-top: 4px; }
+  blockquote { margin: 6px 0 0; padding: 4px 10px; border-left: 3px solid var(--line); color: var(--muted); font-size: 14px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  td.num { font-variant-numeric: tabular-nums; }
+  #eval { margin-top: 28px; }
+  details summary { cursor: pointer; color: var(--muted); font-size: 14px; margin-top: 10px; }
+  footer { margin-top: 40px; color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Grounded or not</h1>
+  <p class="lede">Paste a policy and an AI answer. The checker splits the answer into claims and says,
+    for each one, whether the policy <strong>supports</strong>, <strong>partly supports</strong>,
+    <strong>does not support</strong>, or <strong>contradicts</strong> it.</p>
+  <p class="lede">This page runs the same Python code as the
+    <a href="https://github.com/Madhur2002/grounded-or-not">repository</a>, in your browser, using
+    Pyodide. Nothing is sent to a server.</p>
+  <div id="status" class="status" role="status">Loading Python (a few seconds the first time)…</div>
+
+  <div class="grid">
+    <section class="card">
+      <div class="field">
+        <label for="example">Load an example</label>
+        <select id="example" disabled></select>
+      </div>
+      <div class="field">
+        <label for="policy">Reference document <span class="hint">(the policy)</span></label>
+        <textarea id="policy" spellcheck="false"></textarea>
+      </div>
+    </section>
+    <section class="card">
+      <div class="field">
+        <label for="answer">AI answer</label>
+        <textarea id="answer"></textarea>
+      </div>
+      <div class="field">
+        <label for="required">Required facts <span class="hint">(optional, one per line)</span></label>
+        <textarea id="required" rows="3" placeholder="A receipt or order number is required"></textarea>
+      </div>
+      <div class="row">
+        <button id="run" disabled>Check answer</button>
+      </div>
+      <div id="result" aria-live="polite"></div>
+    </section>
+  </div>
+
+  <section id="eval" class="card">
+    <h2>Run the labelled test cases</h2>
+    <p class="lede">Runs every case in the repository's <code>cases/</code> folder and compares the
+      checker's verdicts with the labels. Known limitations are cases labelled with the right answer
+      that the checker still gets wrong. They are kept on purpose.</p>
+    <div class="row"><button id="runEval" class="secondary" disabled>Run all cases</button></div>
+    <div id="evalOut"></div>
+  </section>
+
+  <footer>
+    Source, tests and write-up: <a href="https://github.com/Madhur2002/grounded-or-not">github.com/Madhur2002/grounded-or-not</a>
+  </footer>
+</main>
+
+<script src="https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.js"></script>
+<script>
+const SOURCES = ["groundcheck/__init__.py", "groundcheck/checker.py", "groundcheck/evaluate.py"];
+const CASE_FILES = ["cases/cases.json", "cases/second_set.json"];
+const ROOT = "/home/pyodide/";
+const $ = (id) => document.getElementById(id);
+let py, examples = [];
+
+function el(tag, attrs = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  for (const c of children) node.append(c);   // strings become text, never HTML
+  return node;
+}
+
+async function fetchText(path) {
+  const res = await fetch(path);
+  if (!res.ok) throw new Error(`could not load ${path} (${res.status})`);
+  return res.text();
+}
+
+async function boot() {
+  const texts = await Promise.all([...SOURCES, ...CASE_FILES, "cases/policy.txt"].map(fetchText));
+  py = await loadPyodide();
+  py.FS.mkdirTree(ROOT + "groundcheck");
+  py.FS.mkdirTree(ROOT + "cases");
+  [...SOURCES, ...CASE_FILES, "cases/policy.txt"].forEach((path, i) => py.FS.writeFile(ROOT + path, texts[i]));
+  py.runPython(`
+import sys, json
+sys.path.insert(0, "${ROOT}")
+from groundcheck import check
+from groundcheck.evaluate import load_cases, confusion, metrics, mismatches, run_case
+`);
+  const policyText = texts[texts.length - 1];
+  CASE_FILES.forEach((file, i) => {
+    const data = JSON.parse(texts[SOURCES.length + i]);
+    for (const c of data.cases) {
+      examples.push({
+        group: file.split("/")[1], name: c.name, kind: c.kind,
+        policy: c.policy !== undefined ? c.policy : policyText,
+        answer: c.answer, required: c.required_facts || [],
+      });
+    }
+  });
+  const select = $("example");
+  for (const group of CASE_FILES.map((f) => f.split("/")[1])) {
+    const og = el("optgroup", { label: group });
+    examples.forEach((ex, i) => {
+      const label = ex.kind && ex.kind !== "second set" ? `${ex.name}: ${ex.kind}` : ex.name;
+      if (ex.group === group) og.append(el("option", { value: String(i) }, label));
+    });
+    select.append(og);
+  }
+  select.value = String(examples.findIndex((e) => e.name === "in-between"));
+  loadExample();
+  for (const id of ["example", "run", "runEval"]) $(id).disabled = false;
+  $("status").textContent = `Ready. Python ${py.runPython("import sys; sys.version.split()[0]")} is running in this page.`;
+  runCheck();
+}
+
+function loadExample() {
+  const ex = examples[Number($("example").value)];
+  $("policy").value = ex.policy;
+  $("answer").value = ex.answer;
+  $("required").value = ex.required.join("\n");
+  $("result").replaceChildren();
+}
+
+function runCheck() {
+  const required = $("required").value.split("\n").map((s) => s.trim()).filter(Boolean);
+  py.globals.set("REF", $("policy").value);
+  py.globals.set("ANS", $("answer").value);
+  py.globals.set("REQ", JSON.stringify(required));
+  const report = JSON.parse(py.runPython("json.dumps(check(REF, ANS, json.loads(REQ)).to_dict())"));
+  const out = [el("div", { class: "overall" }, `Overall: ${report.overall}`)];
+  for (const c of report.claims) {
+    const block = el("div", { class: "claim" },
+      el("span", { class: `badge ${c.verdict}` }, c.verdict),
+      el("span", { class: "claim-text" }, c.claim),
+      el("div", { class: "why" }, `score ${c.score.toFixed(2)}: ${c.reason}`));
+    for (const s of c.evidence) block.append(el("blockquote", {}, s));
+    out.push(block);
+  }
+  for (const fact of report.missing_facts) {
+    out.push(el("div", { class: "claim" }, el("span", { class: "badge missing" }, "missing"),
+                el("span", { class: "claim-text" }, fact)));
+  }
+  if (!report.claims.length && !report.missing_facts.length) {
+    out.push(el("div", { class: "why" }, "No claims found in the answer."));
+  }
+  $("result").replaceChildren(...out);
+}
+
+function runEval() {
+  const rows = JSON.parse(py.runPython(`
+rows = []
+for f in ${JSON.stringify(CASE_FILES)}:
+    cases = load_cases("${ROOT}" + f)
+    m = metrics(confusion(cases))
+    per = []
+    for c in cases:
+        problems = mismatches(c, run_case(c))
+        if c.get("known_limitation"):
+            status = "known limitation" if problems else "now passes"
+        else:
+            status = "fail" if problems else "pass"
+        per.append({"name": c["name"], "status": status, "problems": problems})
+    rows.append({"file": f.split("/")[1], "metrics": m, "cases": per})
+json.dumps(rows)
+`));
+  const pct = (x) => `${Math.round(x * 100)}%`;
+  const summary = el("table", {},
+    el("tr", {}, el("th", {}, "Case file"), el("th", {}, "Cases passing"), el("th", {}, "Claims right"),
+       el("th", {}, "False approvals"), el("th", {}, "“Supported” precision / recall")));
+  const details = [];
+  for (const r of rows) {
+    const labelled = r.cases.filter((c) => c.status === "pass" || c.status === "fail");
+    const m = r.metrics;
+    summary.append(el("tr", {},
+      el("td", {}, r.file),
+      el("td", { class: "num" }, `${labelled.filter((c) => c.status === "pass").length}/${labelled.length}`),
+      el("td", { class: "num" }, `${m.correct}/${m.claims} (${pct(m.accuracy)})`),
+      el("td", { class: "num" }, `${m.false_approvals}/${m.should_not_approve}`),
+      el("td", { class: "num" }, `${pct(m.precision)} / ${pct(m.recall)}`)));
+    const list = el("table", {}, el("tr", {}, el("th", {}, "Case"), el("th", {}, "Result"), el("th", {}, "Where it differs from the label")));
+    for (const c of r.cases) {
+      list.append(el("tr", {}, el("td", {}, c.name), el("td", {}, c.status), el("td", {}, c.problems.join("; "))));
+    }
+    details.push(el("details", {}, el("summary", {}, `Every case in ${r.file}`), list));
+  }
+  $("evalOut").replaceChildren(el("p", { class: "why" },
+    "Claims right and false approvals count every case, known limitations included."), summary, ...details);
+}
+
+function guarded(fn) {
+  return () => {
+    try { fn(); }
+    catch (err) { $("status").textContent = `Error: ${err.message}`; $("status").classList.add("error"); }
+  };
+}
+
+$("example").addEventListener("change", guarded(() => { loadExample(); runCheck(); }));
+$("run").addEventListener("click", guarded(runCheck));
+$("runEval").addEventListener("click", guarded(runEval));
+boot().catch((err) => {
+  $("status").textContent = `Could not start: ${err.message}`;
+  $("status").classList.add("error");
+});
+</script>
+</body>
+</html>
