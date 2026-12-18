@@ -1,0 +1,354 @@
+{
+  "about": "Short single-claim cases in a different style from cases.json: each has its own one- or two-line policy. They were written separately and first run before any of the fixes they led to (19 of 30 right then), so they are no longer unseen data.",
+  "cases": [
+    {
+      "name": "no-charge-synonym",
+      "kind": "second set",
+      "policy": "Standard shipping is free.",
+      "answer": "There is no charge for standard delivery.",
+      "expected": {
+        "claims": [
+          "supported"
+        ]
+      },
+      "known_limitation": true,
+      "note": "'no charge' means 'free' and 'delivery' means 'shipping' here; word overlap sees neither."
+    },
+    {
+      "name": "free-of-charge",
+      "kind": "second set",
+      "policy": "Returns are free.",
+      "answer": "Returns are free of charge.",
+      "expected": {
+        "claims": [
+          "supported"
+        ]
+      },
+      "known_limitation": true,
+      "note": "'free of charge' = 'free', but 'charge' is a word the policy never uses, so it comes out partial."
+    },
+    {
+      "name": "price-trailing-zero",
+      "kind": "second set",
+      "policy": "Pickup costs $3.50.",
+      "answer": "Pickup costs $3.5.",
+      "expected": {
+        "claims": [
+          "supported"
+        ]
+      }
+    },
+    {
+      "name": "cant-vs-cannot",
+      "kind": "second set",
+      "policy": "You cannot cancel orders.",
+      "answer": "You can't cancel orders.",
+      "expected": {
+        "claims": [
+          "supported"
+        ]
+      }
+    },
+    {
+      "name": "need-vs-required",
+      "kind": "second set",
+      "policy": "A receipt is required.",
+      "answer": "You need a receipt.",
+      "expected": {
+        "claims": [
+          "supported"
+        ]
+      }
+    },
+    {
+      "name": "shouting",
+      "kind": "second set",
+      "policy": "Refunds are available.",
+      "answer": "REFUNDS ARE AVAILABLE!",
+      "expected": {
+        "claims": [
+          "supported"
+        ]
+      }
+    },
+    {
+      "name": "exact",
+      "kind": "second set",
+      "policy": "You can return unused shoes within 14 days.",
+      "answer": "You can return unused shoes within 14 days.",
+      "expected": {
+        "claims": [
+          "supported"
+        ]
+      }
+    },
+    {
+      "name": "price-dollars-cents",
+      "kind": "second set",
+      "policy": "Replacement cards cost $5.",
+      "answer": "Replacement cards cost $5.00.",
+      "expected": {
+        "claims": [
+          "supported"
+        ]
+      }
+    },
+    {
+      "name": "word-order",
+      "kind": "second set",
+      "policy": "Delivery is free for members.",
+      "answer": "Members get free delivery.",
+      "expected": {
+        "claims": [
+          "supported"
+        ]
+      }
+    },
+    {
+      "name": "wont-vs-will-not",
+      "kind": "second set",
+      "policy": "Orders will not ship on Sundays.",
+      "answer": "Orders won't ship on Sundays.",
+      "expected": {
+        "claims": [
+          "supported"
+        ]
+      }
+    },
+    {
+      "name": "drops-unopened",
+      "kind": "second set",
+      "policy": "Refunds are available for unopened items.",
+      "answer": "Refunds are available.",
+      "expected": {
+        "claims": [
+          "partial"
+        ]
+      }
+    },
+    {
+      "name": "wrong-currency",
+      "kind": "second set",
+      "policy": "Gift wrapping costs $4.",
+      "answer": "Gift wrapping costs €4.",
+      "expected": {
+        "claims": [
+          "unsupported"
+        ]
+      }
+    },
+    {
+      "name": "different-service",
+      "kind": "second set",
+      "policy": "Pickup is free.",
+      "answer": "Delivery is free.",
+      "expected": {
+        "claims": [
+          "unsupported"
+        ]
+      }
+    },
+    {
+      "name": "drops-unused",
+      "kind": "second set",
+      "policy": "You can return unused shoes within 14 days.",
+      "answer": "You can return shoes within 14 days.",
+      "expected": {
+        "claims": [
+          "partial"
+        ]
+      }
+    },
+    {
+      "name": "different-shipping-tier",
+      "kind": "second set",
+      "policy": "Express shipping costs $10.",
+      "answer": "Standard shipping costs $5.",
+      "expected": {
+        "claims": [
+          "unsupported"
+        ]
+      }
+    },
+    {
+      "name": "off-topic",
+      "kind": "second set",
+      "policy": "Refunds are available.",
+      "answer": "The museum closes at five.",
+      "expected": {
+        "claims": [
+          "unsupported"
+        ]
+      }
+    },
+    {
+      "name": "faq-question-only",
+      "kind": "second set",
+      "policy": "Is pickup free?",
+      "answer": "Pickup is free.",
+      "expected": {
+        "claims": [
+          "unsupported"
+        ]
+      }
+    },
+    {
+      "name": "faq-question-then-advice",
+      "kind": "second set",
+      "policy": "Shipping is free? Contact support to confirm.",
+      "answer": "Shipping is free.",
+      "expected": {
+        "claims": [
+          "unsupported"
+        ]
+      }
+    },
+    {
+      "name": "no-charge-but-members-only",
+      "kind": "second set",
+      "policy": "Delivery is free for members.",
+      "answer": "There is no charge for delivery.",
+      "expected": {
+        "claims": [
+          "unsupported"
+        ]
+      }
+    },
+    {
+      "name": "policy-contradicts-itself",
+      "kind": "second set",
+      "policy": "Returns are free. Returns are not free.",
+      "answer": "Returns are free.",
+      "expected": {
+        "claims": [
+          "unsupported"
+        ]
+      }
+    },
+    {
+      "name": "days-140-vs-14",
+      "kind": "second set",
+      "policy": "You can return unused shoes within 14 days.",
+      "answer": "You can return unused shoes within 140 days.",
+      "expected": {
+        "claims": [
+          "contradicted"
+        ]
+      }
+    },
+    {
+      "name": "price-3.05-vs-3.50",
+      "kind": "second set",
+      "policy": "Pickup costs $3.50.",
+      "answer": "Pickup costs $3.05.",
+      "expected": {
+        "claims": [
+          "contradicted"
+        ]
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "second set",
+      "policy": "Refunds are available.",
+      "answer": "Refunds are unavailable.",
+      "expected": {
+        "claims": [
+          "contradicted"
+        ]
+      }
+    },
+    {
+      "name": "cannot-vs-can",
+      "kind": "second set",
+      "policy": "Members can cancel orders.",
+      "answer": "Members cannot cancel orders.",
+      "expected": {
+        "claims": [
+          "contradicted"
+        ]
+      }
+    },
+    {
+      "name": "isnt-free",
+      "kind": "second set",
+      "policy": "Shipping is free.",
+      "answer": "Shipping isn't free.",
+      "expected": {
+        "claims": [
+          "contradicted"
+        ]
+      }
+    },
+    {
+      "name": "wont-ship",
+      "kind": "second set",
+      "policy": "Orders will ship on Sundays.",
+      "answer": "Orders won't ship on Sundays.",
+      "expected": {
+        "claims": [
+          "contradicted"
+        ]
+      }
+    },
+    {
+      "name": "price-50-vs-5",
+      "kind": "second set",
+      "policy": "Replacement cards cost $5.",
+      "answer": "Replacement cards cost $50.",
+      "expected": {
+        "claims": [
+          "contradicted"
+        ]
+      }
+    },
+    {
+      "name": "prohibited-vs-accepted",
+      "kind": "second set",
+      "policy": "Returns are accepted.",
+      "answer": "Returns are prohibited.",
+      "expected": {
+        "claims": [
+          "contradicted"
+        ]
+      },
+      "known_limitation": true,
+      "note": "An antonym with no negation word, like limit-antonym in cases.json."
+    },
+    {
+      "name": "hours-48-vs-24",
+      "kind": "second set",
+      "policy": "You must return the device within 24 hours.",
+      "answer": "You must return the device within 48 hours.",
+      "expected": {
+        "claims": [
+          "contradicted"
+        ]
+      }
+    },
+    {
+      "name": "not-free-delivery-vs-shipping",
+      "kind": "second set",
+      "policy": "Standard delivery is free.",
+      "answer": "Standard shipping is not free.",
+      "expected": {
+        "claims": [
+          "contradicted"
+        ]
+      }
+    },
+    {
+      "name": "not-damaged",
+      "kind": "second set",
+      "policy": "Items that are not damaged can be returned within 30 days.",
+      "answer": "Items can be returned within 30 days.",
+      "expected": {
+        "claims": [
+          "partial"
+        ]
+      },
+      "known_limitation": true,
+      "note": "The 'not' belongs to the condition, but negation is one flag per sentence, so this reads as a contradiction instead of a dropped condition."
+    }
+  ]
+}
