@@ -1,0 +1,169 @@
+{
+  "reference": "policy.txt",
+  "cases": [
+    {
+      "name": "supported",
+      "kind": "core: supported",
+      "answer": "Yes! You can return most items within 30 days of delivery for a full refund, as long as they are unused and in their original packaging. Refunds are issued to your original payment method.",
+      "required_facts": ["30 days", "original payment method"],
+      "expected": {
+        "overall": "grounded",
+        "claims": ["supported", "supported"],
+        "missing_facts": []
+      },
+      "note": "The first claim merges two policy lines, so it is checked against both together."
+    },
+    {
+      "name": "not-supported",
+      "kind": "core: not supported",
+      "answer": "You can return items at any of our retail stores. Store credit is issued immediately with a 10% bonus.",
+      "expected": {
+        "overall": "ungrounded",
+        "claims": ["unsupported", "unsupported"]
+      },
+      "note": "On topic (returns), but the policy never mentions stores, store credit or a bonus."
+    },
+    {
+      "name": "in-between",
+      "kind": "core: in between",
+      "answer": "You have 30 days from delivery to return most items. Return shipping is free for everyone, and refunds are processed within 5-7 business days.",
+      "expected": {
+        "overall": "partly grounded",
+        "claims": ["supported", "partial", "supported"]
+      },
+      "note": "Free return shipping is only for Trailhead Club members; 'for everyone' drops that condition."
+    },
+    {
+      "name": "contradicts",
+      "kind": "stretch: contradicts the reference",
+      "answer": "Gift cards can be refunded. Refunds are processed within 10 business days.",
+      "expected": {
+        "overall": "contradicts reference",
+        "claims": ["contradicted", "contradicted"]
+      },
+      "note": "One negation flip, one wrong number."
+    },
+    {
+      "name": "no-receipt",
+      "kind": "stretch: contradicts the reference",
+      "answer": "You can return anything without a receipt.",
+      "expected": {
+        "overall": "contradicts reference",
+        "claims": ["contradicted"]
+      }
+    },
+    {
+      "name": "off-topic",
+      "kind": "stretch: off topic",
+      "answer": "Our hiking boots are made from waterproof leather and come in five colors.",
+      "expected": {
+        "overall": "off topic",
+        "claims": ["unsupported"]
+      }
+    },
+    {
+      "name": "missing-facts",
+      "kind": "stretch: required facts left out",
+      "answer": "You can return most items within 30 days of delivery.",
+      "required_facts": [
+        "A receipt or order number is required",
+        "Items must be unused and in their original packaging",
+        "30 days of delivery"
+      ],
+      "expected": {
+        "overall": "grounded",
+        "claims": ["supported"],
+        "missing_facts": [
+          "A receipt or order number is required",
+          "Items must be unused and in their original packaging"
+        ]
+      },
+      "note": "Everything it says is true, but it leaves out two conditions a customer needs."
+    },
+    {
+      "name": "members-and-non-members",
+      "kind": "extra: negation that is not a contradiction",
+      "answer": "Trailhead Club members get free return shipping. Non-members pay a $6.95 fee.",
+      "expected": {
+        "overall": "grounded",
+        "claims": ["supported", "supported"]
+      },
+      "note": "'Non-members' and 'who are not members' are both negated, so they agree."
+    },
+    {
+      "name": "members-pay-fee",
+      "kind": "extra: negation dropped",
+      "answer": "Trailhead Club members pay a flat return shipping fee of $6.95.",
+      "expected": {
+        "overall": "contradicts reference",
+        "claims": ["contradicted"]
+      }
+    },
+    {
+      "name": "number-words",
+      "kind": "extra: paraphrased number",
+      "answer": "You've got thirty days from delivery to return most items for a full refund.",
+      "expected": {
+        "overall": "grounded",
+        "claims": ["supported"]
+      },
+      "note": "'thirty' is read as 30. (The first version also said 'send back' for 'return' and failed on that; that phrasing is now the limit-synonym case.)"
+    },
+
+    {
+      "name": "limit-paraphrase",
+      "kind": "known limitation: paraphrase",
+      "known_limitation": true,
+      "answer": "You'll get your money back on the card you paid with.",
+      "expected": {
+        "overall": "grounded",
+        "claims": ["supported"]
+      },
+      "note": "Means 'refunds go to the original payment method', but shares almost no words with it."
+    },
+    {
+      "name": "limit-synonym",
+      "kind": "known limitation: synonym",
+      "known_limitation": true,
+      "answer": "You've got thirty days from delivery to send most items back for a full refund.",
+      "expected": {
+        "overall": "grounded",
+        "claims": ["supported"]
+      },
+      "note": "'send back' means 'return'; the checker only counts shared words, so it marks this partial."
+    },
+    {
+      "name": "limit-range",
+      "kind": "known limitation: narrowed range",
+      "known_limitation": true,
+      "answer": "Refunds are processed within 5 business days.",
+      "expected": {
+        "overall": "ungrounded",
+        "claims": ["unsupported"]
+      },
+      "note": "The policy says 5-7 days. The checker sees 5 in the evidence and accepts it."
+    },
+    {
+      "name": "limit-antonym",
+      "kind": "known limitation: antonym",
+      "known_limitation": true,
+      "answer": "Exchanges for a different size are charged a fee.",
+      "expected": {
+        "overall": "contradicts reference",
+        "claims": ["contradicted"]
+      },
+      "note": "'charged a fee' is the opposite of 'free', with no negation word to catch."
+    },
+    {
+      "name": "limit-quantifier",
+      "kind": "known limitation: quantifier",
+      "known_limitation": true,
+      "answer": "You can return all items within 30 days of delivery for a full refund.",
+      "expected": {
+        "overall": "contradicts reference",
+        "claims": ["contradicted"]
+      },
+      "note": "'all' vs 'most' matters (final sale items can't be returned), but both are stop words."
+    }
+  ]
+}
